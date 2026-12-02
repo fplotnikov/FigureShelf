@@ -1,5 +1,7 @@
 # Figure Shelf (version 2)
 
+**On the App Store** (released Dec 2, 2026, iPhone and iPad): https://apps.apple.com/app/id6836498783
+
 A calm toy app: pick an animal from the shelf, change its color, dress it up with a hat,
 glasses, a mask and something round its neck, then make it dance, jump, run, spin or wave. Tap **See in my room** to put
 it on the real floor with the camera.
@@ -470,6 +472,7 @@ free Swift Playgrounds app and tap Run. The room camera works there too.
 
 ## App Store
 
+- Released Dec 2, 2026: https://apps.apple.com/app/id6836498783 (App ID 6836498783).
 - Bundle ID `app.figureshelf.FigureShelf`, version 1.1 (5), team B6LBNVRNQ4, iPhone and iPad.
 - `Resources/PrivacyInfo.xcprivacy`: no tracking, no collected data, UserDefaults (CA92.1).
 - `InfoExtra.plist` adds `ITSAppUsesNonExemptEncryption = NO` (`additionalInfoPlistContentFilePath` in Package.swift;
