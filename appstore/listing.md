@@ -15,8 +15,8 @@ Figure Shelf is a calm toy box of 3D figures to explore freely. There are no mis
 
 Pick from 108 figures:
 • 30 animals, from bunnies and kittens to lions, giraffes, pandas and capybaras
-• 24 dinosaurs, realistic and museum-style, from T. rex and Triceratops to a feathered Microraptor and a gliding Pteranodon
-• Prehistoric sea creatures that float and swim: Mosasaur, Elasmosaurus, Ichthyosaur and a friendly Megalodon
+• 20 dinosaurs, realistic and museum-style, from T. rex and Triceratops to a feathered Microraptor and a gliding Pteranodon
+• 4 prehistoric sea creatures that float and swim: Mosasaur, Elasmosaurus, Ichthyosaur and a friendly Megalodon
 • 18 imaginary creatures
 • 18 robots that transform into cars, jets, boats, trains, a submarine and more
 • 18 friendly animatronics with clicky robot moves
