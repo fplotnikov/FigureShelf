@@ -8,20 +8,22 @@
 **Copyright:** 2026 Fedir Plotnikov
 
 ## Promotional text (170 max)
-Meet 60 figures, from bunnies to real-looking dinosaurs! Zoom in close, go full screen, or bring a T. rex into your room.
+New in 1.1: 48 more figures, swimming sea reptiles and a friendly Megalodon, and a camera to save photos of your figures on the shelf or in your room.
 
 ## Description
 Figure Shelf is a calm toy box of 3D figures to explore freely. There are no missions, no locks, no scores and no ads. Everything is open from the start.
 
-Pick from 60 figures:
-• Animals, from bunnies and kittens to lions, elephants and turtles
-• Dinosaurs, realistic and museum-style, from T. rex and Triceratops to a feathered Velociraptor and a gliding Pteranodon
-• Imaginary creatures
-• Robots that transform into cars, jets, boats and trucks
-• Friendly animatronics with clicky robot moves
+Pick from 108 figures:
+• 30 animals, from bunnies and kittens to lions, giraffes, pandas and capybaras
+• 20 dinosaurs, realistic and museum-style, from T. rex and Triceratops to a feathered Microraptor and a gliding Pteranodon
+• 4 prehistoric sea creatures that float and swim: Mosasaur, Elasmosaurus, Ichthyosaur and a friendly Megalodon
+• 18 imaginary creatures
+• 18 robots that transform into cars, jets, boats, trains, a submarine and more
+• 18 friendly animatronics with clicky robot moves
 
 Make them your own:
 • Change colors with one tap
+• Add dots, stripes, checks, stars or hearts to the animals
 • Add hats, glasses, masks, scarves and more
 • Undo any change, or Reset back to the start
 
@@ -33,6 +35,7 @@ Make them move:
 See them in your room:
 • Put any figure on your real floor with the camera
 • Tap to move it, pinch to resize, twist to turn
+• Take a photo of your figure on the shelf or in your room and save it to Photos
 
 For anyone who likes to look, change and play at their own pace. No accounts, no ads, no tracking and nothing collected.
 
