@@ -32,8 +32,8 @@ def make(style):
     d=np.zeros(int(2.4*SR));fn(d,.77,1.49,low=.72);S["dino_jump"]=d          # one heavier jump
     s=np.zeros(int(2.4*SR));slide(s,.6,1.75,low=.85);bloop(s,1.8);bloop(s,1.98,330,.5);S["sea_jump"]=s   # one long leap, two water drops
     return S
-def save(name,a):
-    a=a*10**(-16/20)/abs(a).max();os.makedirs(OUT,exist_ok=True);w=f"{OUT}/sfx_{name}.wav"
+def save(name,a,peak=-16):
+    a=a*10**(peak/20)/abs(a).max();os.makedirs(OUT,exist_ok=True);w=f"{OUT}/sfx_{name}.wav"
     with wave.open(w,"wb") as f: f.setnchannels(1);f.setsampwidth(2);f.setframerate(SR);f.writeframes((a*32767).astype("<i2").tobytes())
     subprocess.run(["afconvert","-f","m4af","-d","aac","-b","64000",w,w[:-3]+"m4a"],check=True);return w
 if __name__=="__main__":
