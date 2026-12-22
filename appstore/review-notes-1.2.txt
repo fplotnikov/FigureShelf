@@ -1,0 +1,17 @@
+Figure Shelf 1.2: notes for App Review
+
+No sign-in is needed. Every figure is unlocked. The app is a calm 3D toy box of 108 figures to recolor, dress up, animate and place in your room with augmented reality.
+
+- Pick a figure from the grid. Picking it says its name in a calm voice.
+- Friend adds a figure (up to five), Bye removes the chosen one. Tap a figure to choose it. Surprise gives the chosen figure a random look.
+- Dance, Jump, Run, Spin and Wave play a move for every figure on the shelf. Again keeps it going.
+- "See in my room" needs an AR-capable device: allow the camera and point it at the floor. The button is hidden on other devices.
+- The camera button saves a picture to Photos.
+- The speaker button turns all sounds off.
+- Parents' info: press and hold the "i" button for 3 seconds for the version, privacy policy and support links, and the switch for spoken names.
+
+New in 1.2: up to five figures together, the Surprise button, spoken names, and new tunes and sounds.
+
+External services: none. The app makes no network requests and collects no data. The camera is used only on the device.
+
+Third-party material: no real brands or characters. The figures were made for this app by the developer with Meshy on a paid plan. Music and sounds were made for the app during development, some with the Stable Audio model (Stability AI Community License) and the spoken names with the open Kokoro voice model (Apache 2.0). A few soft interface sounds are used under the MIT license, and that notice is in the app bundle.

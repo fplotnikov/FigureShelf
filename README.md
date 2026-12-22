@@ -497,14 +497,14 @@ free Swift Playgrounds app and tap Run. The room camera works there too.
 ## App Store
 
 - Released Dec 2, 2026: https://apps.apple.com/app/id6836498783 (App ID 6836498783).
-- Bundle ID `app.figureshelf.FigureShelf`, version 1.1 (5), team B6LBNVRNQ4, iPhone and iPad.
+- Bundle ID `app.figureshelf.FigureShelf`, live version 1.1 (5), next version 1.2 (6), team B6LBNVRNQ4, iPhone and iPad.
 - `Resources/PrivacyInfo.xcprivacy`: no tracking, no collected data, UserDefaults (CA92.1).
 - `InfoExtra.plist` adds `ITSAppUsesNonExemptEncryption = NO` (`additionalInfoPlistContentFilePath` in Package.swift;
   Swift Playgrounds may drop it if it rewrites Package.swift, so check after editing there).
 - Parents' sheet: hold the small "i" for 3 s. Links: `PRIVACY_URL` / `SUPPORT_URL` in `ParentsInfo.swift`
   (GitHub Pages, repo fplotnikov/figureshelf-web; page sources in `appstore/web/`).
 - Screenshot launch options: `-figureShelf.menuLevel 0|1|2`, `-figureShelf.autoplay dance|jump|run|spin|wave`.
-- Store screenshots: `appstore/screenshots/`. Archive + local App Store export: `appstore/build/`.
+- Store screenshots: `appstore/screenshots/1.2/` (the older ones are beside it). Texts for 1.2: `listing.md`, `whats-new-1.2.txt`, `review-notes-1.2.txt`. Archive + local App Store export: `appstore/build/`.
 
 ### App Store builds come from the Xcode project
 
