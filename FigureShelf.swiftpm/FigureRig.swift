@@ -14,6 +14,11 @@ final class FigureRig {
     /// How far the figure runs from its spot, in figure units.
     var runRadius: Float = 0.12
     var keepGoing = false
+    /// Several figures out: robots keep their trip small so they stay near their own spot.
+    var inGroup = false
+    var isMoving: Bool { action != nil }
+    /// With several figures out only one of them makes the sounds, so they never pile up.
+    var makesSound = true
 
     private var parts: FigureParts?
     private var action: FigureAction?
@@ -54,11 +59,11 @@ final class FigureRig {
         root.collision = CollisionComponent(shapes: [
             ShapeResource.generateBox(size: [0.16, 0.26, 0.16]).offsetBy(translation: [0, 0.12, 0])
         ])
-        // When a Blender model finishes loading, swap it in for the shape figure.
+        // When the model this figure waits for finishes loading, show it.
         loadObserver = NotificationCenter.default.addObserver(
             forName: RealModelLibrary.didLoad, object: nil, queue: .main
         ) { [weak self] _ in
-            guard let self, let look = self.currentLook, self.real == nil else { return }
+            guard let self, let look = self.currentLook, self.real?.animal != look.animal else { return }
             self.setLook(look)
         }
     }
@@ -91,6 +96,8 @@ final class FigureRig {
             return
         }
         library.load(look.animal) // no-op for animals without a model file
+        // Whoever stands here stays until the new model is ready, so no stand-in flashes up.
+        if library.isComing(look.animal) { return }
         real = nil
         setUpVehicle(nil)
         parts?.body.removeFromParent()
@@ -104,9 +111,30 @@ final class FigureRig {
         action = newAction
         actionTime = 0
         playClip(for: newAction)
-        SoundBoard.shared.play(newAction, vehicle: vehicleKind, animatronic: isAnimatronic,
-                                   dinosaur: isDinosaur, flyer: real?.animal == .pteranodon,
-                                   swimmer: real?.animal.isSwimmer ?? false, danceMusic: danceMusic, animal: real?.animal)
+        playSound(newAction)
+    }
+
+    private func playSound(_ action: FigureAction?, repeating: Bool = false) {
+        guard makesSound else { return }
+        SoundBoard.shared.play(action, vehicle: vehicleKind, animatronic: isAnimatronic,
+                               dinosaur: isDinosaur, flyer: real?.animal == .pteranodon,
+                               swimmer: real?.animal.isSwimmer ?? false, danceMusic: danceMusic,
+                               animal: real?.animal, repeating: repeating)
+    }
+
+    /// A friend who arrives while the others are moving joins in at the same moment of the move.
+    func join(_ other: FigureRig) {
+        guard let move = other.action else { return }
+        action = move
+        actionTime = other.actionTime
+        playClip(for: move)
+    }
+
+    /// How wide the standing figure is (the larger of its width and depth), in figure units.
+    var footprint: Float {
+        guard let real else { return 0.12 }
+        let size = real.restSize
+        return max(size.x, size.z, 0.08)
     }
 
     /// Robots run as their vehicle, which takes a little longer (change, trip, change back).
@@ -162,12 +190,10 @@ final class FigureRig {
             if actionTime >= duration(of: current) {
                 if keepGoing {
                     actionTime = 0
-                    SoundBoard.shared.play(current, vehicle: vehicleKind, animatronic: isAnimatronic,
-                                   dinosaur: isDinosaur, flyer: real?.animal == .pteranodon,
-                                   swimmer: real?.animal.isSwimmer ?? false, danceMusic: danceMusic, animal: real?.animal, repeating: true)   // "Again" repeats the sound too
+                    playSound(current, repeating: true)   // "Again" repeats the sound too
                 } else {
                     action = nil
-                    SoundBoard.shared.play(nil)
+                    playSound(nil)
                 }
                 playClip(for: action)
             }
@@ -250,7 +276,7 @@ final class FigureRig {
         let d: Float = 6, change: Float = 0.8
         var p = Pose()
         var robot: Float = 0, car: Float = 1, pitch: Float = 0, roll: Float = 0
-        let r = max(runRadius, v.length * Self.vehicleSize * 0.5) * (v.kind == .digger || v.kind == .forklift ? 0.75 : (v.kind == .airship ? 1.25 : 1))
+        let r = (inGroup ? runRadius : max(runRadius, v.length * Self.vehicleSize * 0.5)) * (v.kind == .digger || v.kind == .forklift ? 0.75 : (v.kind == .airship ? 1.25 : 1))
         if t < change {
             // fold up with a quick spin; the vehicle grows from the same spot
             let k = smooth(t / change)

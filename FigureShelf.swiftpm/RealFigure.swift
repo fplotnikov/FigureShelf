@@ -63,6 +63,8 @@ final class RealModelLibrary {
         let vehicle: Vehicle?
         /// The box the position map (<name>_pos.png) is measured in; nil = no patterns.
         let posBox: [Float]?
+        /// Width, height and depth standing still (metres).
+        let size: SIMD3<Float>
     }
 
     /// Toy animals with a position map can wear a pattern over their colour.
@@ -72,7 +74,7 @@ final class RealModelLibrary {
     }
 
     private var maskCache: [String: PatternPainter.Mask] = [:]
-    private var patternCache: [String: TextureResource] = [:]
+    private var patternCache = RecentTextures()
     private var painting: Set<String> = []
 
     /// A colour texture with a pattern painted on (PatternPainter). Painting takes a moment,
@@ -113,7 +115,29 @@ final class RealModelLibrary {
         return nil
     }
 
-    private var textureCache: [String: TextureResource] = [:]
+    private var textureCache = RecentTextures()
+
+    /// Keeps only the textures used last (about 5 MB each), so tapping Surprise many times
+    /// doesn't fill the memory. A figure on the shelf holds on to its own texture.
+    private struct RecentTextures {
+        private var textures: [String: TextureResource] = [:]
+        private var order: [String] = []
+        subscript(key: String) -> TextureResource? {
+            mutating get {
+                guard let texture = textures[key] else { return nil }
+                order.removeAll { $0 == key }
+                order.append(key)
+                return texture
+            }
+            set {
+                order.removeAll { $0 == key }
+                textures[key] = newValue
+                guard newValue != nil else { return }
+                order.append(key)
+                if order.count > 16 { textures[order.removeFirst()] = nil }
+            }
+        }
+    }
 
     /// The pre-baked colour texture for a skin, loaded on first use and kept.
     func skinTexture(_ template: Template, _ skin: Skin) -> TextureResource? {
@@ -134,23 +158,35 @@ final class RealModelLibrary {
 
     func template(for animal: Animal) -> Template? { templates[animal] }
 
-    /// Starts loading every model in the background. Safe to call more than once.
-    func preloadAll() {
-        for animal in Self.files.keys { load(animal) }
+    /// Starts loading every model in the background: `first` (who is on the shelf) before
+    /// all the others. Safe to call more than once.
+    func preloadAll(first: [Animal] = []) {
+        let early = Set(first).compactMap { load($0) }
+        Task { @MainActor in
+            for task in early { await task.value }
+            for animal in Self.files.keys { self.load(animal) }
+        }
     }
 
-    func load(_ animal: Animal) {
-        guard let name = Self.files[animal], templates[animal] == nil, !loading.contains(animal) else { return }
+    private var failed: Set<Animal> = []
+    /// The model is in the app but not ready yet (didLoad tells when it is, or when it failed).
+    func isComing(_ animal: Animal) -> Bool {
+        Self.files[animal] != nil && templates[animal] == nil && !failed.contains(animal)
+    }
+
+    @discardableResult
+    func load(_ animal: Animal) -> Task<Void, Never>? {
+        guard let name = Self.files[animal], templates[animal] == nil, !loading.contains(animal) else { return nil }
         loading.insert(animal)
-        Task { @MainActor in
+        return Task { @MainActor in
             do {
-                let template = try await Self.makeTemplate(name: name)
-                self.templates[animal] = template
-                NotificationCenter.default.post(name: Self.didLoad, object: nil)
+                self.templates[animal] = try await Self.makeTemplate(name: name)
             } catch {
+                self.failed.insert(animal)
                 print("Figure Shelf: could not load \(name).usdz, using the shape figure. \(error)")
             }
             self.loading.remove(animal)
+            NotificationCenter.default.post(name: Self.didLoad, object: nil)
         }
     }
 
@@ -204,7 +240,7 @@ final class RealModelLibrary {
         }
         return Template(name: name, entity: entity, clips: clips, fit: info.fit,
                         skinTextures: Set(info.skins ?? []), bodyYaw: info.bodyYaw ?? 0, vehicle: vehicle,
-                        posBox: info.posBox)
+                        posBox: info.posBox, size: entity.visualBounds(relativeTo: nil).extents)
     }
 }
 
@@ -366,6 +402,8 @@ final class RealFigure {
     func hasClip(_ name: String) -> Bool { clips[name] != nil }
 
     var bodyYaw: Float { template.bodyYaw }
+    /// Size of the figure standing still, without extras.
+    var restSize: SIMD3<Float> { template.size }
     var vehicleInfo: RealModelLibrary.Vehicle? { template.vehicle }
 
     /// Recolors (flat Main / Belly materials, or a pre-baked texture for painted

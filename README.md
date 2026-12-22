@@ -23,6 +23,15 @@ app remembers the last animal when it is opened again.
 | Accessories (one per group, all at once) | Hats: party hat, crown, top hat, cowboy, beanie, cap, wizard, pirate, chef, flower crown, viking, propeller, flower clip, Santa, sun hat, unicorn horn, bunny ears, builder's hard hat. Glasses: sunglasses, round, hearts, stars, goggles, 3D, monocle, googly eyes, robot visor, pixel shades, cat-eye. Masks: hero, butterfly, red nose, moustache, ninja, snorkel, white beard, whiskers, piggy snout. Neck: bow tie, scarf, cape, lei, medal, tie, pearls, bell collar, fairy wings, backpack |
 | Actions | Dance, Jump, Run, Spin, Wave, plus **Again** to keep repeating |
 
+**Surprise** gives the chosen figure a random animal, color, pattern and one to three
+accessories. **Friend** brings one more figure (five at most) and **Bye** lets the chosen one
+leave; the round arrow undoes all three. Tap a figure to choose it (a soft orange mark shows
+which one): the menus change that one. Dance, Jump, Run, Spin and Wave move everyone together,
+and only one figure makes the sound, so tunes never pile up. Four and five stand on two levels,
+and long dinosaurs are a little smaller while they share the shelf. In the room, tapping the
+floor moves the whole group, and each figure can be dragged or pinched by itself.
+(Code: `Party` in Model.swift, "Several figures" in StageView.swift.)
+
 On the shelf, drag sideways on the animal to turn it around. In the room, tap the
 floor to move it, pinch to resize, twist with two fingers (or use the round turn buttons) to
 turn it. In the room the menu slides away after 15 seconds without a touch; any touch brings it
@@ -451,6 +460,16 @@ the robot and creature dance tunes come from `python3 models/make_dance_music.py
 running them, restore those files with git. The Stable Audio scripts are in the FigureWorlds repo,
 `tools/stable-audio/`. Commercial use of the model needs a free registration at
 https://stability.ai/community-license.
+
+### Spoken names
+
+Picking a figure says its name in a calm voice (`name_<rawValue>.m4a`, 108 files, peaks at -13 dBFS or lower;
+`SoundBoard.sayName`). Tapping the same figure again repeats it, and so does
+choosing another figure on the shelf. The speaker button, the silent switch and
+"Say figure names" on the parents' page (hold the "i" for 3 seconds) turn it off, and it stays quiet while
+VoiceOver is on. The voice is "Heart" (`af_heart`) from Kokoro-82M (Apache 2.0), run on the Mac:
+`models/names/generate_heart.py`. Some dinosaur names have a hand-written pronunciation there.
+A new figure needs its own `name_<rawValue>.m4a`; without it, no name is said.
 
 ## How to run it
 

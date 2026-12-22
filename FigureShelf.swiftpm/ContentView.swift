@@ -30,13 +30,14 @@ struct ContentView: View {
                     } else {
                         StageView(
                             mode: .shelf,
-                            look: state.look,
+                            party: state.party,
                             actionRequest: state.actionRequest,
                             keepGoing: state.keepGoing,
                             resetViewID: state.resetViewID,
                             onTurned: { if !state.viewTurned { state.viewTurned = true } },
                             photoRequest: photos.request,
-                            onPhoto: { photos.got($0) }
+                            onPhoto: { photos.got($0) },
+                            onChoose: { state.choose(figure: $0) }
                         )
                     }
                 }
@@ -100,6 +101,9 @@ struct ContentView: View {
                 VStack(spacing: 0) {
                     VStack(spacing: 4) {
                         MenuHandle(color: Palette.inkDisabled) { if level == .actions { level = .full } }
+                        PartyBar(state: state)
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 4)
                         ActionBar(state: state)
                             .padding(.horizontal, 16)
                             .padding(.bottom, 12)
@@ -227,7 +231,7 @@ struct RoomView: View {
             Color.black.ignoresSafeArea()
             StageView(
                 mode: .room,
-                look: state.look,
+                party: state.party,
                 actionRequest: state.actionRequest,
                 keepGoing: state.keepGoing,
                 onPlacedChange: { now in
@@ -242,7 +246,8 @@ struct RoomView: View {
                 turnRequest: state.turnRequest,
                 onTouch: { touched() },
                 photoRequest: photos.request,
-                onPhoto: { photos.got($0) }
+                onPhoto: { photos.got($0) },
+                onChoose: { state.choose(figure: $0) }
             )
             .ignoresSafeArea()
 
@@ -302,6 +307,7 @@ struct RoomView: View {
                                 TurnButtons(state: state)
                                 PhotoButton(taker: photos)
                             }
+                            PartyBar(state: state)
                             ActionBar(state: state)
                         }
                         .simultaneousGesture(sheetSwipe)
@@ -328,7 +334,7 @@ struct RoomView: View {
             }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: dragDown)
-        .onChange(of: state.look) { _, _ in touched() }
+        .onChange(of: state.party) { _, _ in touched() }
         .onChange(of: state.actionRequest) { _, _ in touched() }
     }
 
@@ -385,6 +391,45 @@ struct TurnButtons: View {
                 .accessibilityLabel(dir > 0 ? "Turn left" : "Turn right")
             }
         }
+    }
+}
+
+// MARK: - Surprise and friends
+
+/// Surprise dresses up the chosen figure at random; Friend brings one more; Bye lets the
+/// chosen one leave (never the last one). Undo takes any of them back.
+struct PartyBar: View {
+    @ObservedObject var state: ShelfState
+    static let height: CGFloat = 44
+
+    var body: some View {
+        HStack(spacing: 8) {
+            PartyButton(name: "Surprise", symbol: "dice.fill") { state.surprise() }
+            PartyButton(name: "Friend", symbol: "plus") { state.addFriend() }
+                .disabled(state.party.isFull)
+            PartyButton(name: "Bye", symbol: "minus") { state.removeChosen() }
+                .disabled(state.party.figures.count < 2)
+        }
+    }
+}
+
+private struct PartyButton: View {
+    let name: String
+    let symbol: String
+    let action: () -> Void
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        Button(action: action) {
+            Label(name, systemImage: symbol)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: PartyBar.height)
+                .background(Palette.tile, in: Capsule())
+                .foregroundStyle(isEnabled ? Palette.ink : Palette.inkDisabled)
+        }
+        .buttonStyle(SoftPressStyle())
     }
 }
 
@@ -694,8 +739,10 @@ struct AnimalGrid: View {
         let width = UIScreen.main.bounds.width - (compact ? 64 : 32)
         let size = floor((width - spacing * 5) / 6)
         // the panel shows about three rows with their headings; more scrolls up and down
-        let rows = 4, groups = 3
+        // (one row less on a small phone, so the figures get that space)
+        let rows = UIScreen.main.bounds.height < 700 ? 3 : 4, groups = 3
         return CGFloat(rows) * size + CGFloat(rows - 1 + 2 * groups) * spacing + CGFloat(groups) * 16
+            - PartyBar.height - 8          // room for the Surprise and Friend buttons
     }
 }
 
