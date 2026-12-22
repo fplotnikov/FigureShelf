@@ -1,5 +1,5 @@
 """Run sounds: pure soft tones timed to the run clips, no noise. Same recipe as make_jump_sounds.py.
-Run: python3 models/make_run_sounds.py [style]     style: patter (in the games), skip, steps
+Run: python3 models/make_run_sounds.py [style]     style: skip (in the games), patter, steps
 Writes sfx_run, sfx_anim_run, sfx_dino_run, sfx_dino_fly and sfx_sea_run to models/out_run/ (m4a, peaks at -18 dBFS).
 Copy them to Resources/Sounds in both games. The robots' engine sounds are make_vehicle_sounds*.py."""
 import os,sys
@@ -34,4 +34,4 @@ def make(style):
     return S
 def save(n,a): return J.save(n,a,-18)
 if __name__=="__main__":
-    for n,a in make(sys.argv[1] if len(sys.argv)>1 else "patter").items(): os.remove(save(n,a));print(n)
+    for n,a in make(sys.argv[1] if len(sys.argv)>1 else "skip").items(): os.remove(save(n,a));print(n)
