@@ -427,23 +427,30 @@ test sheet), and `home-screen.png` (both apps' icons on the home screen).
 
 ## Sounds
 
-All sounds are original: `models/make_sounds.py` synthesises them (sine tones, soft mallet
-notes, filtered noise; no samples) into `FigureShelf.swiftpm/Resources/Sounds/`, quiet
-(peaks at -12 dBFS) with soft starts and ends. Each one is as long as its move.
+Nearly all sounds are made with Stable Audio 3 (a local audio model, see the end of this section), quiet
+(peaks at -13 dBFS or lower) with soft starts and ends. Still synthesised by `models/make_sounds.py`: the choosing
+pop, the robots' vehicle sounds and the animatronics' servo ticks.
 
 | Sound | What it is like |
 |---|---|
-| Jump | a soft rising "boing" at each of the 3 hops, then a soft landing thump |
-| Run | light pitter-patter of little paws that fades in and out |
-| Dance | each kind of figure has its own 4 s tune: **animals** a cheerful marimba tune with a gentle bass; **animatronics** a calliope (vintage theme park); **dinosaurs** a prehistoric groove (deep frame drums, log drums, a bone shaker, a low wooden flute and two friendly rawrs); **robots** a friendly electro tune (soft square-wave arpeggio, gentle beat, beep-boops); **creatures** a magical tune (music-box bells on a dreamy whole-tone scale, a harp sweep, a soft shimmering pad) |
-| Wave | a friendly two-note "hel-lo" chime with a tiny sparkle |
-| Spin | a soft whoosh that rises and falls, with a small chime at the end |
+| Jump | three soft springy hops; dinosaurs land with one padded thump; sea species splash |
+| Run | soft, steady footsteps on grass; padded steps, wing flaps or swimming swishes for dinosaurs |
+| Dance | each kind of figure has its own 16 s tune that carries on while the dance repeats (`sfx_dance`, `sfx_dance_creature`, `sfx_dance_robot`, `sfx_anim_dance`, `sfx_dance_dino`) |
+| Wave | each of the 30 animals has its own soft hello (`sfx_hello_<animal>`); creatures and robots share one each; dinosaurs keep their own; animatronics keep the quiet servo ticks |
+| Spin | a soft whoosh |
 | Choosing | a very quiet round "pop" when an animal, color or extra is picked |
+
+A new animal needs `sfx_hello_<its rawValue>.m4a`; without it, it uses the old two-note chime (`sfx_wave`).
 
 Sounds only start from a tap (a move, "Again" repeating it, or a choice). They use the
 ambient audio mode, so the silent switch mutes them and music keeps playing. The speaker
 button next to undo turns them off and the app remembers it. Rebuild: `python3 models/make_sounds.py`;
-the dinosaur, robot and creature dance tunes come from `python3 models/make_dance_music.py`.
+the robot and creature dance tunes come from `python3 models/make_dance_music.py`.
+
+**Careful:** both scripts also write the old synthesised versions of the Stable Audio files. After
+running them, restore those files with git. The Stable Audio scripts are in the FigureWorlds repo,
+`tools/stable-audio/`. Commercial use of the model needs a free registration at
+https://stability.ai/community-license.
 
 ## How to run it
 

@@ -33,6 +33,8 @@ final class SoundBoard {
     }
 
     /// Starts the sound for an action from the beginning (nil just fades out what plays).
+    /// `animal`: who waves; every animal has its own soft hello, creatures and robots share one each.
+    /// `repeating`: "Again" is repeating the move, so a long dance tune keeps going.
     /// `vehicle`: robots run as a vehicle, with its own soft engine sound.
     /// `animatronic`: servo clicks (and a calliope for dance) instead of the soft sounds.
     /// `dinosaur`: a soft "rawr" for dance and wave, padded footsteps for run;
@@ -41,9 +43,9 @@ final class SoundBoard {
     /// `danceMusic`: the dance tune for the figure's kind ("dino", "robot", "creature";
     /// nil = animals' marimba, animatronics keep their calliope).
     func play(_ action: FigureAction?, vehicle: String? = nil, animatronic: Bool = false,
-              dinosaur: Bool = false, flyer: Bool = false, swimmer: Bool = false, danceMusic: String? = nil) {
-        fadeOutCurrent()
-        guard enabled, let action else { return }
+              dinosaur: Bool = false, flyer: Bool = false, swimmer: Bool = false, danceMusic: String? = nil,
+              animal: Animal? = nil, repeating: Bool = false) {
+        guard enabled, let action else { fadeOutCurrent(); return }
         var name = action == .run && vehicle != nil ? "run_" + vehicle!
             : (animatronic ? "anim_" + action.rawValue : action.rawValue)
         if dinosaur {
@@ -55,12 +57,34 @@ final class SoundBoard {
         if action == .dance, let kind = danceMusic, players["dance_" + kind] != nil {
             name = "dance_" + kind
         }
-        guard let player = players[name] else { return }
+        if action == .wave, !animatronic, !dinosaur, let animal {
+            for hello in ["hello_" + animal.rawValue, "hello_" + animal.group.rawValue] where helloPlayer(hello) != nil {
+                name = hello
+                break
+            }
+        }
+        guard let player = players[name] else { fadeOutCurrent(); return }
+        // "Again": a dance tune longer than the dance (16 s) carries on instead of starting over.
+        // Only dances: a robot's vehicle run is also longer than 4 s but must restart with its move.
+        let isLong = action == .dance && player.duration > action.duration + 1
+        if repeating, isLong, player === current, player.isPlaying { return }
+        fadeOutCurrent()
+        player.numberOfLoops = isLong ? -1 : 0
         player.currentTime = 0
         player.volume = 0
         player.play()
         player.setVolume(0.8, fadeDuration: 0.08)
         current = player
+    }
+
+    /// The hellos are loaded the first time they are needed (there are more than 30).
+    private func helloPlayer(_ name: String) -> AVAudioPlayer? {
+        if let player = players[name] { return player }
+        guard let url = Bundle.main.url(forResource: "sfx_" + name, withExtension: "m4a"),
+              let player = try? AVAudioPlayer(contentsOf: url) else { return nil }
+        player.prepareToPlay()
+        players[name] = player
+        return player
     }
 
     /// A very quiet pop when something is chosen.
