@@ -21,11 +21,11 @@ final class SoundBoard {
         try? AVAudioSession.sharedInstance().setActive(true)
         let vehicles = ["car", "truck", "bike", "snow", "digger", "jet", "plane", "heli", "boat",
                         "train", "sub", "tractor", "bus", "forklift", "cable", "rover", "airship"].map { "run_" + $0 }
-        let servos = ["dance", "jump", "run", "wave", "spin"].map { "anim_" + $0 }
-        let dinos = ["dance", "jump", "run", "wave", "fly"].map { "dino_" + $0 }
+        let servos = ["dance", "jump", "run", "spin"].map { "anim_" + $0 }
+        let dinos = ["dance", "jump", "run", "fly"].map { "dino_" + $0 }
         let dances = ["dino", "robot", "creature"].map { "dance_" + $0 }   // models/make_dance_music.py
-        let seas = ["jump", "run", "wave"].map { "sea_" + $0 }            // models/new10dino/make_sea_sounds.py
-        for name in ["dance", "jump", "run", "spin", "wave", "pop"] + vehicles + servos + dinos + dances + seas {
+        let seas = ["jump", "run"].map { "sea_" + $0 }            // models/new10dino/make_sea_sounds.py
+        for name in ["dance", "jump", "run", "spin", "pop"] + vehicles + servos + dinos + dances + seas {
             guard let url = Bundle.main.url(forResource: "sfx_" + name, withExtension: "m4a"),
                   let player = try? AVAudioPlayer(contentsOf: url) else { continue }
             player.prepareToPlay()
@@ -44,7 +44,7 @@ final class SoundBoard {
     /// nil = animals' marimba, animatronics keep their calliope).
     func play(_ action: FigureAction?, vehicle: String? = nil, animatronic: Bool = false,
               dinosaur: Bool = false, flyer: Bool = false, swimmer: Bool = false, danceMusic: String? = nil,
-              animal: Animal? = nil, repeating: Bool = false) {
+              repeating: Bool = false) {
         guard enabled, let action else { fadeOutCurrent(); return }
         var name = action == .run && vehicle != nil ? "run_" + vehicle!
             : (animatronic ? "anim_" + action.rawValue : action.rawValue)
@@ -57,11 +57,11 @@ final class SoundBoard {
         if action == .dance, let kind = danceMusic, players["dance_" + kind] != nil {
             name = "dance_" + kind
         }
-        // Every figure waves the same way: a calm spoken "Hello!", or a soft two-note chime when the
+        // Every figure waves the same way: a calm spoken "Hi!", or a soft two-note chime when the
         // spoken names are off. "Again" keeps waving without saying it over and over.
         if action == .wave {
             if repeating { return }
-            let hello = speaks ? "hello_heart" : "hello_chime"
+            let hello = speaks ? "hello_hi" : "hello_chime"
             if let player = helloPlayer(hello) {
                 if player === current, player.isPlaying { return }   // a friend waving back at the same moment
                 hushName()

@@ -297,8 +297,8 @@ Calm poses, closed mouths, feathers on Therizinosaurus and Gallimimus.
   flipper strokes, jump = a breach leap (dip, arc out nose up, over the top, back in and bob),
   run = a swim loop (the app moves it round the circle), wave = a flipper wave (Megalodon: a friendly
   tail flick). Megalodon keeps its mouth closed.
-- **Sounds:** the sea species get soft water swishes, a splash and bubbles for run, jump and wave
-  (`python3 models/new10dino/make_sea_sounds.py` -> `sfx_sea_run/jump/wave.m4a`; `SoundBoard`
+- **Sounds:** the sea species get soft water swishes, a splash and bubbles for run and jump
+  (`python3 models/new10dino/make_sea_sounds.py` -> `sfx_sea_run/jump.m4a`; `SoundBoard`
   `swimmer:`); dance keeps the prehistoric tune.
 - **Rebuild:** `blender -b --factory-startup --python models/make_meshy_animal.py -- megalodon`, then
   `models/install_creature.sh megalodon`. Eye points for the sea species are set with `eye=` (a
@@ -356,7 +356,7 @@ profile used to pick the numbers.
   They use our own rig: `derive_dino_skeleton` in `models/make_meshy_animal.py` finds the spine, tail,
   legs, small arms and wings from the mesh. Moves are slow and heavy: stomps with a tail swish, a heavy
   hop that settles, a forward-leaning run (four-legged ones trot), a tiny-arm wave (or a lifted front
-  foot); Pteranodon flaps, takes off and glides its run loop. Sounds: a soft rawr (dance, wave), padded
+  foot); Pteranodon flaps, takes off and glides its run loop. Sounds: a soft rawr (dance), padded
   footsteps (run), wing whooshes (Pteranodon). Colors stay natural: Normal is the real texture, the
   others are gentle hue shifts. Rebuild one: `blender -b --factory-startup --python
   models/make_meshy_animal.py -- trex`, then `models/install_creature.sh trex`.
@@ -445,7 +445,7 @@ pop, the robots' vehicle sounds and the animatronics' servo ticks.
 | Jump | three soft springy hops; dinosaurs land with one padded thump; sea species splash |
 | Run | soft, steady footsteps on grass; padded steps, wing flaps or swimming swishes for dinosaurs |
 | Dance | each kind of figure has its own 16 s tune that carries on while the dance repeats (`sfx_dance`, `sfx_dance_creature`, `sfx_dance_robot`, `sfx_anim_dance`, `sfx_dance_dino`) |
-| Wave | every figure says a calm "Hello!" once (`sfx_hello_heart`, the same voice as the names); a soft two-note chime (`sfx_hello_chime`) when spoken names are off or VoiceOver is on. Made by `models/names/generate_hello.py` |
+| Wave | every figure says a calm "Hi!" once (`sfx_hello_hi`, the same voice as the names); a soft two-note chime (`sfx_hello_chime`) when spoken names are off or VoiceOver is on. Made by `models/names/generate_hello.py` |
 | Spin | a soft whoosh |
 | Choosing | a very quiet round "pop" when an animal, color or extra is picked |
 
@@ -464,7 +464,7 @@ https://stability.ai/community-license.
 Picking a figure says its name in a calm voice (`name_<rawValue>.m4a`, 108 files, peaks at -13 dBFS or lower;
 `SoundBoard.sayName`). Tapping the same figure again repeats it, and so does
 choosing another figure on the shelf. The speaker button, the silent switch and
-"Spoken names and hello" on the parents' page (hold the "i" for 3 seconds) turn it off, and it stays quiet while
+"Spoken names and hi" on the parents' page (hold the "i" for 3 seconds) turn it off, and it stays quiet while
 VoiceOver is on. The voice is "Heart" (`af_heart`) from Kokoro-82M (Apache 2.0), run on the Mac:
 `models/names/generate_heart.py`. Some dinosaur names have a hand-written pronunciation there.
 A new figure needs its own `name_<rawValue>.m4a`; without it, no name is said.

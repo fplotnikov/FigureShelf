@@ -119,7 +119,7 @@ final class FigureRig {
         SoundBoard.shared.play(action, vehicle: vehicleKind, animatronic: isAnimatronic,
                                dinosaur: isDinosaur, flyer: real?.animal == .pteranodon,
                                swimmer: real?.animal.isSwimmer ?? false, danceMusic: danceMusic,
-                               animal: real?.animal, repeating: repeating)
+                               repeating: repeating)
     }
 
     /// A friend who arrives while the others are moving joins in at the same moment of the move.
