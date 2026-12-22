@@ -120,8 +120,8 @@ struct ParentsSheet: View {
 
                     Toggle(isOn: $sayNames) {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("Say figure names").font(.headline)
-                            Text("A calm voice says the name when a figure is picked. The speaker button turns it off with all other sounds.")
+                            Text("Spoken names and hi").font(.headline)
+                            Text("A calm voice says the name when a figure is picked, and hi when it waves. The speaker button turns it off with all other sounds.")
                                 .font(.subheadline)
                         }
                     }
