@@ -297,7 +297,7 @@ Calm poses, closed mouths, feathers on Therizinosaurus and Gallimimus.
   flipper strokes, jump = a breach leap (dip, arc out nose up, over the top, back in and bob),
   run = a swim loop (the app moves it round the circle), wave = a flipper wave (Megalodon: a friendly
   tail flick). Megalodon keeps its mouth closed.
-- **Sounds:** the sea species get soft water swishes, and a soft glide with two water drops for the jump
+- **Sounds:** the sea species get slow, soft glides with water drops
   (`python3 models/new10dino/make_sea_sounds.py` -> `sfx_sea_run/jump.m4a`; `SoundBoard`
   `swimmer:`); dance keeps the prehistoric tune.
 - **Rebuild:** `blender -b --factory-startup --python models/make_meshy_animal.py -- megalodon`, then
@@ -443,7 +443,7 @@ pop, the robots' vehicle sounds and the animatronics' servo ticks.
 | Sound | What it is like |
 |---|---|
 | Jump | a round, soft "boing" for each hop (three for most figures); one lower jump for dinosaurs; a long glide and two water drops for sea species. Pure tones, no noise: `models/make_jump_sounds.py` |
-| Run | soft, steady footsteps on grass; padded steps, wing flaps or swimming swishes for dinosaurs |
+| Run | a gentle skipping tune, one soft note on every other step; lower and slower for dinosaurs; slow glides for sea species and the flying Pteranodon. Pure tones, no noise: `models/make_run_sounds.py`. Robots keep their engine sounds |
 | Dance | each kind of figure has its own 16 s tune that carries on while the dance repeats (`sfx_dance`, `sfx_dance_creature`, `sfx_dance_robot`, `sfx_anim_dance`, `sfx_dance_dino`) |
 | Wave | every figure says a calm "Hi!" once (`sfx_hello_hi`, the same voice as the names); a soft two-note chime (`sfx_hello_chime`) when spoken names are off or VoiceOver is on. Made by `models/names/generate_hello.py` |
 | Spin | a soft whoosh |
