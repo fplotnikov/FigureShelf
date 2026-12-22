@@ -18,8 +18,8 @@ let package = Package(
             targets: ["AppModule"],
             bundleIdentifier: "app.figureshelf.FigureShelf",
             teamIdentifier: "B6LBNVRNQ4",
-            displayVersion: "1.1",
-            bundleVersion: "5",
+            displayVersion: "1.2",
+            bundleVersion: "6",
             appIcon: .asset("AppIcon"),
             accentColor: .presetColor(.orange),
             supportedDeviceFamilies: [
