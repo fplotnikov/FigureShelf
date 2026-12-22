@@ -124,7 +124,7 @@ struct ParentsSheet: View {
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Credits").font(.headline)
-                        Text("3D models made with Meshy AI. Sounds made for Figure Shelf, plus a few soft interface sounds from Bencho (bencho.dev). No data collected.")
+                        Text("3D models made with Meshy AI. Sounds made for Figure Shelf, some with Stable Audio 3 by Stability AI, plus a few soft interface sounds from Bencho (bencho.dev). No data collected.")
                             .font(.subheadline)
                         DisclosureGroup("Sound licence") {
                             Text(SOUND_LICENCE)

@@ -164,7 +164,7 @@ final class FigureRig {
                     actionTime = 0
                     SoundBoard.shared.play(current, vehicle: vehicleKind, animatronic: isAnimatronic,
                                    dinosaur: isDinosaur, flyer: real?.animal == .pteranodon,
-                                   swimmer: real?.animal.isSwimmer ?? false, danceMusic: danceMusic)   // "Again" repeats the sound too
+                                   swimmer: real?.animal.isSwimmer ?? false, danceMusic: danceMusic, repeating: true)   // "Again" repeats the sound too
                 } else {
                     action = nil
                     SoundBoard.shared.play(nil)
