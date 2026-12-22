@@ -1,4 +1,5 @@
 import AVFoundation
+import UIKit
 
 /// Soft, original action sounds (Resources/Sounds, made by models/make_sounds.py).
 /// Sounds only ever start from a tap: an action, "Again" repeating that action, or picking
@@ -120,9 +121,45 @@ final class SoundBoard {
         player.play()
     }
 
+    // MARK: - Saying a figure's name
+
+    /// The parents' switch for the spoken names (on unless turned off).
+    static let namesKey = "figureShelf.names"
+    private var namePlayer: AVAudioPlayer?
+    private var nameTurn = 0
+
+    /// Says the figure's name in a calm voice (Resources/Sounds/name_<figure>.m4a, "Heart" from the
+    /// Kokoro voice model). Only after a tap on a figure, just behind the soft plop. A quick next tap
+    /// replaces the name, so names never pile up. Quiet when VoiceOver already reads the names.
+    func sayName(of animal: Animal) {
+        hushName()
+        guard enabled, UserDefaults.standard.object(forKey: Self.namesKey) as? Bool ?? true,
+              !UIAccessibility.isVoiceOverRunning,
+              let url = Bundle.main.url(forResource: "name_" + animal.rawValue, withExtension: "m4a"),
+              let player = try? AVAudioPlayer(contentsOf: url) else { return }
+        player.volume = 0.8
+        player.prepareToPlay()
+        let turn = nameTurn
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            guard let self, self.nameTurn == turn, self.enabled else { return }
+            self.namePlayer = player
+            player.play()
+        }
+    }
+
+    /// Fades out a name that is being said and drops one that is about to start.
+    func hushName() {
+        nameTurn += 1
+        guard let old = namePlayer else { return }
+        namePlayer = nil
+        old.setVolume(0, fadeDuration: 0.1)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { old.stop() }
+    }
+
     /// Called when the speaker button turns sounds off.
     func stopAll() {
         fadeOutCurrent()
+        hushName()
     }
 
     private func fadeOutCurrent() {

@@ -75,6 +75,7 @@ struct ParentsButton: View {
 struct ParentsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var openURL: URL?
+    @AppStorage(SoundBoard.namesKey) private var sayNames = true
 
     private var version: String {
         let info = Bundle.main.infoDictionary
@@ -117,6 +118,18 @@ struct ParentsSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 18).fill(Palette.tile))
 
+                    Toggle(isOn: $sayNames) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Say figure names").font(.headline)
+                            Text("A calm voice says the name when a figure is picked. The speaker button turns it off with all other sounds.")
+                                .font(.subheadline)
+                        }
+                    }
+                    .tint(Palette.selected)
+                    .onChange(of: sayNames) { if !sayNames { SoundBoard.shared.hushName() } }
+                    .padding(16)
+                    .background(RoundedRectangle(cornerRadius: 18).fill(Palette.tile))
+
                     VStack(spacing: 12) {
                         linkButton("Privacy Policy", icon: "lock.shield", url: PRIVACY_URL)
                         linkButton("Support", icon: "questionmark.circle", url: SUPPORT_URL)
@@ -124,7 +137,7 @@ struct ParentsSheet: View {
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Credits").font(.headline)
-                        Text("3D models made with Meshy AI. Sounds made for Figure Shelf, some with Stable Audio 3 by Stability AI, plus a few soft interface sounds from Bencho (bencho.dev). No data collected.")
+                        Text("3D models made with Meshy AI. Sounds made for Figure Shelf, some with Stable Audio 3 by Stability AI, plus a few soft interface sounds from Bencho (bencho.dev). Names spoken by the Kokoro voice model. No data collected.")
                             .font(.subheadline)
                         DisclosureGroup("Sound licence") {
                             Text(SOUND_LICENCE)

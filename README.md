@@ -461,6 +461,16 @@ running them, restore those files with git. The Stable Audio scripts are in the 
 `tools/stable-audio/`. Commercial use of the model needs a free registration at
 https://stability.ai/community-license.
 
+### Spoken names
+
+Picking a figure says its name in a calm voice (`name_<rawValue>.m4a`, 108 files, peaks at -13 dBFS or lower;
+`SoundBoard.sayName`). Tapping the same figure again repeats it, and so does
+choosing another figure on the shelf. The speaker button, the silent switch and
+"Say figure names" on the parents' page (hold the "i" for 3 seconds) turn it off, and it stays quiet while
+VoiceOver is on. The voice is "Heart" (`af_heart`) from Kokoro-82M (Apache 2.0), run on the Mac:
+`models/names/generate_heart.py`. Some dinosaur names have a hand-written pronunciation there.
+A new figure needs its own `name_<rawValue>.m4a`; without it, no name is said.
+
 ## How to run it
 
 Needs an iPhone or iPad on iOS 18 or newer (the room camera needs a real device; the

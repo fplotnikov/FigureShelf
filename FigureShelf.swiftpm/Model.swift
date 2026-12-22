@@ -748,7 +748,11 @@ final class ShelfState: ObservableObject {
 
     var canUndo: Bool { !history.isEmpty }
 
-    func choose(animal: Animal) { change(sound: .plop) { $0.animal = animal } }
+    /// Picking a figure says its name; tapping the same one again says it again.
+    func choose(animal: Animal) {
+        change(sound: .plop) { $0.animal = animal }
+        SoundBoard.shared.sayName(of: animal)
+    }
     func choose(skin: Skin) { change(sound: .wisp) { $0.skin = skin } }
     func choose(pattern: Pattern) { change(sound: .wisp) { $0.pattern = pattern } }
     /// Tapping a worn item again takes it off.
@@ -778,6 +782,7 @@ final class ShelfState: ObservableObject {
         guard party.chosenID != id else { return }
         party.choose(id)
         SoundBoard.shared.ui(.drape, volume: 0.35)
+        SoundBoard.shared.sayName(of: party.look.animal)
     }
 
     private var animalsOut: Set<Animal> { Set(party.figures.map(\.look.animal)) }
