@@ -613,6 +613,94 @@ struct Look: Codable, Equatable {
     }
 }
 
+/// One figure on the shelf. The id stays the same when its animal, color or extras change.
+struct ShelfFigure: Codable, Equatable, Identifiable {
+    var id = UUID()
+    var look = Look()
+}
+
+/// Everyone who is out on the shelf (or in the room), and which one the menus change.
+struct Party: Codable, Equatable {
+    /// Five moving figures fit side by side and stay light enough for older phones.
+    static let most = 5
+
+    private(set) var figures: [ShelfFigure]
+    private(set) var chosenID: UUID
+
+    init(look: Look = Look()) {
+        let first = ShelfFigure(look: look)
+        figures = [first]
+        chosenID = first.id
+    }
+
+    var isFull: Bool { figures.count >= Self.most }
+    var chosenIndex: Int { figures.firstIndex { $0.id == chosenID } ?? 0 }
+    /// The chosen figure's look.
+    var look: Look {
+        get { figures[chosenIndex].look }
+        set { figures[chosenIndex].look = newValue }
+    }
+
+    mutating func choose(_ id: UUID) {
+        if figures.contains(where: { $0.id == id }) { chosenID = id }
+    }
+
+    /// The new friend is the chosen one, so the next tap on the menu changes it.
+    mutating func add(_ look: Look) {
+        guard !isFull else { return }
+        let friend = ShelfFigure(look: look)
+        figures.append(friend)
+        chosenID = friend.id
+    }
+
+    /// The chosen figure leaves; the last one always stays.
+    mutating func removeChosen() {
+        guard figures.count > 1 else { return }
+        let index = chosenIndex
+        figures.remove(at: index)
+        chosenID = figures[min(index, figures.count - 1)].id
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let saved = Array(try c.decode([ShelfFigure].self, forKey: .figures).prefix(Self.most))
+        guard let first = saved.first else {
+            throw DecodingError.dataCorruptedError(forKey: .figures, in: c, debugDescription: "no figures")
+        }
+        figures = saved
+        let chosen = try? c.decode(UUID.self, forKey: .chosenID)
+        chosenID = saved.first { $0.id == chosen }?.id ?? first.id
+    }
+
+    enum CodingKeys: String, CodingKey { case figures, chosenID }
+}
+
+extension Look {
+    /// "Surprise": another figure in a random color, with one to three things to wear.
+    static func surprise(notThese: Set<Animal>) -> Look {
+        var look = friend(notThese: notThese)
+        look.skin = Skin.allCases.randomElement() ?? .natural
+        if RealModelLibrary.supportsPatterns(look.animal) {
+            look.pattern = Pattern.allCases.randomElement() ?? .plain
+        }
+        for slot in WearSlot.allCases.shuffled().prefix(Int.random(in: 1...3)) {
+            look.worn[slot] = Wearable.all(in: slot).randomElement()
+        }
+        return look
+    }
+
+    /// A random figure as it comes: Normal color, nothing on. The kind is picked first, so
+    /// every group turns up equally often however many figures it has.
+    static func friend(notThese: Set<Animal>) -> Look {
+        var look = Look()
+        let groups = AnimalGroup.allCases
+            .map { Animal.all(in: $0).filter { !notThese.contains($0) } }
+            .filter { !$0.isEmpty }
+        look.animal = groups.randomElement()?.randomElement() ?? .bunny
+        return look
+    }
+}
+
 /// A request to turn the figure in the room by an angle (radians, about +y).
 struct TurnRequest: Equatable {
     let id = UUID()
@@ -627,10 +715,12 @@ struct ActionRequest: Equatable {
 
 @MainActor
 final class ShelfState: ObservableObject {
-    @Published private(set) var look: Look {
+    @Published private(set) var party: Party {
         didSet { save() }
     }
-    @Published private(set) var history: [Look] = []
+    /// The look of the chosen figure.
+    var look: Look { party.look }
+    @Published private(set) var history: [Party] = []
     @Published private(set) var actionRequest: ActionRequest?
     @Published private(set) var turnRequest: TurnRequest?
 
@@ -638,15 +728,22 @@ final class ShelfState: ObservableObject {
     @Published var keepGoing = false
     @Published var showingRoom = false
 
-    private static let storageKey = "figureShelf.look"
+    private static let storageKey = "figureShelf.look"          // one figure (up to version 1.1)
+    private static let partyKey = "figureShelf.party"
+    private var lastSurprise = Date.distantPast
 
     init() {
-        if let data = UserDefaults.standard.data(forKey: Self.storageKey),
-           let saved = try? JSONDecoder().decode(Look.self, from: data) {
-            look = saved
+        let defaults = UserDefaults.standard
+        if let data = defaults.data(forKey: Self.partyKey),
+           let saved = try? JSONDecoder().decode(Party.self, from: data) {
+            party = saved
+        } else if let data = defaults.data(forKey: Self.storageKey),
+                  let saved = try? JSONDecoder().decode(Look.self, from: data) {
+            party = Party(look: saved)
         } else {
-            look = Look()
+            party = Party()
         }
+        RealModelLibrary.shared.preloadAll(first: party.figures.map(\.look.animal))
     }
 
     var canUndo: Bool { !history.isEmpty }
@@ -659,6 +756,31 @@ final class ShelfState: ObservableObject {
         change(sound: .wisp) { $0.worn[item.slot] = $0.worn[item.slot] == item ? nil : item }
     }
     func takeOff(_ slot: WearSlot) { change(sound: .wisp) { $0.worn[slot] = nil } }
+
+    // MARK: Surprise and friends
+
+    /// A random figure, color and accessories for the chosen figure. Undo brings the old one back.
+    func surprise() {
+        // A short pause, so a burst of happy taps doesn't fill the undo steps or flicker.
+        guard Date().timeIntervalSince(lastSurprise) > 0.5 else { return }
+        lastSurprise = Date()
+        change(sound: .plop) { $0 = .surprise(notThese: self.animalsOut) }
+    }
+
+    /// One more figure comes to stand with the others.
+    func addFriend() { changeParty(sound: .plop) { $0.add(.friend(notThese: self.animalsOut)) } }
+
+    /// The chosen figure leaves. Undo brings it back.
+    func removeChosen() { changeParty(sound: .whisk) { $0.removeChosen() } }
+
+    /// Tapping a figure: the menus now change this one. Not an undo step, nothing changed.
+    func choose(figure id: UUID) {
+        guard party.chosenID != id else { return }
+        party.choose(id)
+        SoundBoard.shared.ui(.drape, volume: 0.35)
+    }
+
+    private var animalsOut: Set<Animal> { Set(party.figures.map(\.look.animal)) }
 
     /// Changes the shelf view's turning angle back to the default (StageView watches it).
     @Published private(set) var resetViewID = UUID()
@@ -682,7 +804,7 @@ final class ShelfState: ObservableObject {
     func undo() {
         guard let previous = history.popLast() else { return }
         SoundBoard.shared.ui(.whisk)
-        look = previous
+        party = previous
     }
 
     func play(_ action: FigureAction) {
@@ -695,18 +817,22 @@ final class ShelfState: ObservableObject {
     }
 
     private func change(sound: SoundBoard.UISound? = nil, _ edit: (inout Look) -> Void) {
-        var next = look
+        changeParty(sound: sound) { edit(&$0.look) }
+    }
+
+    private func changeParty(sound: SoundBoard.UISound?, _ edit: (inout Party) -> Void) {
+        var next = party
         edit(&next)
-        guard next != look else { return }
+        guard next != party else { return }
         if let sound { SoundBoard.shared.ui(sound) } else { SoundBoard.shared.pop() }
-        history.append(look)
+        history.append(party)
         if history.count > 50 { history.removeFirst() }
-        look = next
+        party = next
     }
 
     private func save() {
-        if let data = try? JSONEncoder().encode(look) {
-            UserDefaults.standard.set(data, forKey: Self.storageKey)
+        if let data = try? JSONEncoder().encode(party) {
+            UserDefaults.standard.set(data, forKey: Self.partyKey)
         }
     }
 }
