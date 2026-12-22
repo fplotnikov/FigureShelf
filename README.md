@@ -448,7 +448,7 @@ button next to undo turns them off and the app remembers it. Rebuild: `python3 m
 the robot and creature dance tunes come from `python3 models/make_dance_music.py`.
 
 **Careful:** both scripts also write the old synthesised versions of the Stable Audio files. After
-running them, restore those three with git. The Stable Audio scripts are in the FigureWorlds repo,
+running them, restore those files with git. The Stable Audio scripts are in the FigureWorlds repo,
 `tools/stable-audio/`. Commercial use of the model needs a free registration at
 https://stability.ai/community-license.
 
