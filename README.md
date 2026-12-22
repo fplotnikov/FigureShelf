@@ -445,11 +445,9 @@ pop, the robots' vehicle sounds and the animatronics' servo ticks.
 | Jump | three soft springy hops; dinosaurs land with one padded thump; sea species splash |
 | Run | soft, steady footsteps on grass; padded steps, wing flaps or swimming swishes for dinosaurs |
 | Dance | each kind of figure has its own 16 s tune that carries on while the dance repeats (`sfx_dance`, `sfx_dance_creature`, `sfx_dance_robot`, `sfx_anim_dance`, `sfx_dance_dino`) |
-| Wave | each of the 30 animals has its own soft hello (`sfx_hello_<animal>`); creatures and robots share one each; dinosaurs keep their own; animatronics keep the quiet servo ticks |
+| Wave | every figure says a calm "Hello!" once (`sfx_hello_heart`, the same voice as the names); a soft two-note chime (`sfx_hello_chime`) when spoken names are off or VoiceOver is on. Made by `models/names/generate_hello.py` |
 | Spin | a soft whoosh |
 | Choosing | a very quiet round "pop" when an animal, color or extra is picked |
-
-A new animal needs `sfx_hello_<its rawValue>.m4a`; without it, it uses the old two-note chime (`sfx_wave`).
 
 Sounds only start from a tap (a move, "Again" repeating it, or a choice). They use the
 ambient audio mode, so the silent switch mutes them and music keeps playing. The speaker
@@ -466,7 +464,7 @@ https://stability.ai/community-license.
 Picking a figure says its name in a calm voice (`name_<rawValue>.m4a`, 108 files, peaks at -13 dBFS or lower;
 `SoundBoard.sayName`). Tapping the same figure again repeats it, and so does
 choosing another figure on the shelf. The speaker button, the silent switch and
-"Say figure names" on the parents' page (hold the "i" for 3 seconds) turn it off, and it stays quiet while
+"Spoken names and hello" on the parents' page (hold the "i" for 3 seconds) turn it off, and it stays quiet while
 VoiceOver is on. The voice is "Heart" (`af_heart`) from Kokoro-82M (Apache 2.0), run on the Mac:
 `models/names/generate_heart.py`. Some dinosaur names have a hand-written pronunciation there.
 A new figure needs its own `name_<rawValue>.m4a`; without it, no name is said.
